@@ -234,8 +234,5 @@ class EOM:
 
         velocity = coordinates[3:6]
         ang_velocity = coordinates[9:12]
-        result = self.compute_forces(
-            coordinates[6], coordinates[7], velocity, ang_velocity
-        )
         result = self.compute_torques(velocity, result)
         return np.concatenate((velocity, result["Acc"], ang_velocity, result["T"]))
