@@ -33,11 +33,12 @@ class NoWind(Wind):
     No wind.
     """
 
-    def wind_vector(self, *args) -> np.ndarray:
-        """
-        All components are zero.
-        """
-        return np.array([0, 0, 0])
+    def __init__(self, wind_vector: Optional[np.ndarray]=None):
+        """Constructor."""
+        if wind_vector is None:
+            self._wind_vector = np.array([0, 0, 0])
+        else:
+            self._wind_vector = np.array(wind_vector)
 
 
 class ConstantWind(Wind):

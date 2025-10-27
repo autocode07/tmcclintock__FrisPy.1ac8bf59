@@ -156,9 +156,10 @@ class Disc:
         )
 
     @property
-    def environment(self) -> Environment:
+    def environment(self) ->Environment:
         """Pointer to the envronment.
 
         TODO: remove
         """
-        return self.eom.environment
+        """TODO: Implement this function"""
+        pass
