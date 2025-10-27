@@ -161,4 +161,4 @@ class Disc:
 
         TODO: remove
         """
-        return self.eom.environment
+        return self.model.environment
