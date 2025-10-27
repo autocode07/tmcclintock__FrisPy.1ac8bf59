@@ -178,35 +178,39 @@ class EOM:
         res["Acc"] = res["F_total"] / self.mass
         return res
 
-    def compute_torques(
-        self,
-        velocity: np.ndarray,
-        res: Dict[str, Union[float, np.ndarray, Dict[str, np.ndarray]]],
-    ) -> Dict[str, Union[float, np.ndarray, Dict[str, np.ndarray]]]:
+    def compute_torques(self, velocity: np.ndarray, res: Dict[str, Union[float,
+        np.ndarray, Dict[str, np.ndarray]]]) ->Dict[str, Union[float, np.
+        ndarray, Dict[str, np.ndarray]]]:
         """
         Compute the torque around each principle axis.
         """
         aoa = res["angle_of_attack"]
-        res["torque_amplitude"] = self.torque_per_v2 * (velocity @ velocity)
-        wx, wy, wz = res["w"]
-        # Compute component torques. Note that "x" and "y" are computed
-        # in the lab frame
-        res["T_x_lab"] = (
-            self.model.C_x(wx, wz)
-            * res["torque_amplitude"]
-            * res["unit_vectors"]["xhat"]
-        )
-        res["T_y_lab"] = (
-            self.model.C_y(aoa, wy)
-            * res["torque_amplitude"]
-            * res["unit_vectors"]["yhat"]
-        )
-        # Computed in the disc frame
-        res["T_z"] = self.model.C_z(wz) * res["torque_amplitude"] * self.z_hat
-        # Rotate into the disc frame
-        res["T_x"] = res["rotation_matrix"] @ res["T_x_lab"]
-        res["T_y"] = res["rotation_matrix"] @ res["T_y_lab"]
-        res["T"] = res["T_x"] + res["T_y"] + res["T_z"]
+        v_squared = velocity @ velocity
+        torque_amplitude = self.torque_per_v2 * v_squared
+    
+        # Compute aerodynamic torques
+        # Pitching moment (around y-axis in disc frame)
+        T_pitch = self.model.C_m(aoa) * torque_amplitude
+    
+        # Rolling moment (around x-axis in disc frame) 
+        T_roll = self.model.C_roll(aoa) * torque_amplitude
+    
+        # Yawing moment (around z-axis in disc frame) - typically small
+        T_yaw = 0.0
+    
+        # Torque components in disc frame
+        T_disc = np.array([T_roll, T_pitch, T_yaw])
+    
+        # Transform to lab frame using rotation matrix
+        rotation_matrix = res["rotation_matrix"]
+        T_lab = rotation_matrix.T @ T_disc
+    
+        # Convert to angular acceleration
+        # For simplicity, assume principal moments of inertia
+        I = np.array([self.I_xx, self.I_xx, self.I_zz])
+        angular_acc = T_lab / I
+    
+        res["T"] = angular_acc
         return res
 
     def compute_derivatives(self, time: float, coordinates: np.ndarray) -> np.ndarray:
